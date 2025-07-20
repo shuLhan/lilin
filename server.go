@@ -32,10 +32,14 @@ func NewServer(opts ServerOptions) (srv *Server, err error) {
 
 	srv = &Server{
 		Options: opts,
-		worker:  newWorker(),
 	}
 
 	err = srv.Options.init()
+	if err != nil {
+		return nil, fmt.Errorf(`%s: %w`, logp, err)
+	}
+
+	srv.worker, err = newWorker(srv.Options.configDir)
 	if err != nil {
 		return nil, fmt.Errorf(`%s: %w`, logp, err)
 	}

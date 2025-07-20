@@ -4,4 +4,9 @@
 package lilin
 
 type Service struct {
+	Name    string
+	Type    string `ini:"::type"`
+	Method  string `ini:"::method"`
+	Address string `ini:"::address"`
+	Timeout string `ini:"::timeout"`
 }

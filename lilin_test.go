@@ -84,6 +84,22 @@ func TestServer_handleServicesSummary(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	var expSummary []lilin.Service
+	var expSummary = []lilin.Service{{
+		Name:    `example http`,
+		Type:    `http`,
+		Method:  `GET`,
+		Address: `http://127.0.0.1:6121/health`,
+		Timeout: `5s`,
+	}, {
+		Name:    `example tcp`,
+		Type:    `tcp`,
+		Address: `127.0.0.1:6122`,
+		Timeout: `5s`,
+	}, {
+		Name:    `example udp`,
+		Type:    `udp`,
+		Address: `127.0.0.1:6123`,
+		Timeout: `5s`,
+	}}
 	test.Assert(t, `ServicesSummary`, expSummary, gotSummary)
 }
