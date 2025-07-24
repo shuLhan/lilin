@@ -9,8 +9,6 @@ import (
 	"time"
 )
 
-const defTimeout = 5 * time.Second
-
 // ClientOptions options for client.
 type ClientOptions struct {
 	serverURL *url.URL

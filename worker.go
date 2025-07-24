@@ -32,6 +32,10 @@ func newWorker(configDir string) (wrk *worker, err error) {
 	return wrk, nil
 }
 
+type serviceConfigs struct {
+	Options map[string]ServiceOptions `ini:"service"`
+}
+
 // loadServiceDir Load all the service configurations.
 func (wrk *worker) loadServiceDir(configDir string) (err error) {
 	var serviceDir = filepath.Join(configDir, `service.d`)
@@ -42,6 +46,7 @@ func (wrk *worker) loadServiceDir(configDir string) (err error) {
 		return err
 	}
 
+	var svcConfigs serviceConfigs
 	var de os.DirEntry
 	for _, de = range listde {
 		if de.IsDir() {
@@ -64,13 +69,19 @@ func (wrk *worker) loadServiceDir(configDir string) (err error) {
 			return err
 		}
 
-		err = ini.Unmarshal(rawcfg, wrk)
+		err = ini.Unmarshal(rawcfg, &svcConfigs)
 		if err != nil {
 			return err
 		}
 	}
-	for name, service := range wrk.Services {
-		service.Name = name
+	var svc *Service
+	for name, svcOpts := range svcConfigs.Options {
+		svcOpts.Name = name
+		svc, err = NewService(svcOpts)
+		if err != nil {
+			return err
+		}
+		wrk.Services[name] = svc
 	}
 	return nil
 }
