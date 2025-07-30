@@ -8,6 +8,7 @@ import (
 	"log"
 	"net"
 	"net/http"
+	"time"
 
 	"git.sr.ht/~shulhan/lilin/internal"
 )
@@ -15,6 +16,7 @@ import (
 type Service struct {
 	httpConn *http.Client
 	dialer   *net.Dialer
+	ticker   *time.Ticker
 	opts     ServiceOptions
 	isReady  bool
 }
@@ -35,6 +37,7 @@ func NewService(opts ServiceOptions) (svc *Service, err error) {
 func (svc *Service) Scan() (report ScanReport) {
 	var err error
 
+	report.Name = svc.opts.Name
 	report.At = internal.Now()
 	if !svc.isReady {
 		err = svc.connect()
@@ -75,6 +78,28 @@ func (svc *Service) Scan() (report ScanReport) {
 	}
 	report.Success = true
 	return report
+}
+
+// Start scanning periodically and send the report to reportq.
+func (svc *Service) Start(reportq chan<- ScanReport) {
+	svc.ticker = time.NewTicker(svc.opts.interval)
+
+	reportq <- svc.Scan()
+
+	for {
+		_, ok := <-svc.ticker.C
+		if !ok {
+			log.Printf("Service: %s not ok", svc.opts.Name)
+			return
+		}
+		log.Printf(`Scan %s started`, svc.opts.Name)
+		reportq <- svc.Scan()
+	}
+}
+
+// Stop the periodic scanning.
+func (svc *Service) Stop() {
+	svc.ticker.Stop()
 }
 
 func (svc *Service) connect() (err error) {

@@ -5,6 +5,7 @@ package lilin
 
 import (
 	"fmt"
+	"log"
 	"net"
 	"net/http"
 	"net/url"
@@ -18,6 +19,9 @@ const (
 	serviceKindTCP   = `tcp`
 	serviceKindUDP   = `udp`
 )
+
+// defInterval define default interval in between scanning run.
+const defInterval = 1 * time.Minute
 
 type ServiceOptions struct {
 	scanURL *url.URL
@@ -37,7 +41,12 @@ type ServiceOptions struct {
 	// Timeout for connecting and reading response from service.
 	Timeout string `ini:"::timeout"`
 
-	timeout time.Duration
+	// Interval between each scan.
+	// The minimum value is 60 seconds or 1 minute.
+	Interval string `ini:"::interval"`
+
+	timeout  time.Duration
+	interval time.Duration
 }
 
 func (opts *ServiceOptions) init() (err error) {
@@ -83,6 +92,20 @@ func (opts *ServiceOptions) init() (err error) {
 		opts.timeout, err = time.ParseDuration(opts.Timeout)
 		if err != nil {
 			return fmt.Errorf(`invalid Timeout %s`, opts.Timeout)
+		}
+	}
+
+	if len(opts.Interval) == 0 {
+		opts.interval = defInterval
+	} else {
+		opts.interval, err = time.ParseDuration(opts.Interval)
+		if err != nil {
+			return fmt.Errorf(`invalid Interval %s`, opts.Interval)
+		}
+		if opts.interval < defInterval {
+			log.Printf(`%s: interval is less than %s, revert to default`,
+				opts.Name, defInterval)
+			opts.interval = defInterval
 		}
 	}
 	return nil

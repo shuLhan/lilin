@@ -7,6 +7,8 @@ import "time"
 
 // ScanReport contains the result of scanning service.
 type ScanReport struct {
+	Name string
+
 	// The time when the scan started.
 	At time.Time
 
