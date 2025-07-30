@@ -4,10 +4,8 @@
 package lilin
 
 import (
-	"maps"
 	"os"
 	"path/filepath"
-	"slices"
 	"strings"
 	"sync"
 
@@ -84,15 +82,4 @@ func (wrk *worker) loadServiceDir(configDir string) (err error) {
 		wrk.Services[name] = svc
 	}
 	return nil
-}
-
-// summary return all services status ordered by name.
-func (wrk *worker) summary() (list []Service) {
-	wrk.Lock()
-	var keys = slices.Sorted(maps.Keys(wrk.Services))
-	for _, name := range keys {
-		list = append(list, *wrk.Services[name])
-	}
-	wrk.Unlock()
-	return list
 }

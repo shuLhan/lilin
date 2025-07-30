@@ -24,6 +24,10 @@ type ServerOptions struct {
 
 	// The address to listen for HTTP server and APIs.
 	Address string `ini:"server::address"`
+
+	// IsDevelopment run the server in development mode with direct access
+	// to file system in _www instead of using [embed.FS].
+	IsDevelopment bool
 }
 
 // init initialize the server by reading the configuration from

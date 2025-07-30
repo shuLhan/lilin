@@ -14,7 +14,6 @@ import (
 	"git.sr.ht/~shulhan/lilin"
 	"git.sr.ht/~shulhan/lilin/internal"
 	"git.sr.ht/~shulhan/pakakeh.go/lib/net"
-	"git.sr.ht/~shulhan/pakakeh.go/lib/test"
 )
 
 var client *lilin.Client
@@ -103,17 +102,4 @@ func dummyHTTPService() {
 	if err != nil {
 		log.Fatal(err)
 	}
-}
-
-func TestServer_handleServicesSummary(t *testing.T) {
-	var gotSummary []lilin.Service
-	var err error
-
-	gotSummary, err = client.ServicesSummary()
-	if err != nil {
-		t.Fatal(err)
-	}
-
-	var expSummary = []lilin.Service{{}, {}, {}}
-	test.Assert(t, `ServicesSummary`, expSummary, gotSummary)
 }
