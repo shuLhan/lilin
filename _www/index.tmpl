@@ -6,10 +6,21 @@
     <title>{{.Title}}</title>
   </head>
   <body>
-    {{range .Services}}
+    <h2>{{.Title}}</h2>
+    {{ range.Services }}
     <div>
-      <div>{{.Name}}</div>
+      <div>
+        <span>{{.Name}}</span>
+        {{if .Last.Success}}
+        <span class="success"> OK </span>
+        {{else}}
+        <span class="fail"> FAIL </span>
+        {{ end }}
+      </div>
+      {{if not .Last.Success}}
+      <div>{{.Last.At}}: {{ .Last.Error }}</div>
+      {{ end }}
     </div>
-    {{end}}
+    {{ end }}
   </body>
 </html>

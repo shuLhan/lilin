@@ -5,6 +5,6 @@ package lilin
 
 // Reports contains the report for all services.
 type Reports struct {
-	Services map[string]ServiceReport
+	Services map[string]*ServiceReport
 	Title    string
 }

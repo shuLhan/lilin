@@ -7,5 +7,5 @@ import "time"
 
 // Now return the current time.
 var Now = func() time.Time {
-	return time.Now()
+	return time.Now().UTC().Round(time.Second)
 }

@@ -16,16 +16,30 @@ import (
 type worker struct {
 	// Internal service status, where key is service name.
 	Services map[string]*Service `ini:"service"`
-	sync.Mutex
+
+	reportq chan ScanReport
+
+	Reports      Reports
+	reportsMutex sync.Mutex
 }
 
 func newWorker(configDir string) (wrk *worker, err error) {
 	wrk = &worker{
 		Services: make(map[string]*Service),
 	}
+
 	err = wrk.loadServiceDir(configDir)
 	if err != nil {
 		return nil, err
+	}
+
+	wrk.Reports = Reports{
+		Services: make(map[string]*ServiceReport, len(wrk.Services)),
+	}
+	for name := range wrk.Services {
+		wrk.Reports.Services[name] = &ServiceReport{
+			Name: name,
+		}
 	}
 	return wrk, nil
 }
@@ -82,4 +96,42 @@ func (wrk *worker) loadServiceDir(configDir string) (err error) {
 		wrk.Services[name] = svc
 	}
 	return nil
+}
+
+// start run all the services scanner in the background and consume the report
+// from it through channel.
+// Once new report coming, notify the upstream through the passed channel.
+func (wrk *worker) start(updateq chan<- struct{}) {
+	wrk.reportq = make(chan ScanReport, len(wrk.Services)+1)
+
+	var svc *Service
+	for _, svc = range wrk.Services {
+		go svc.Start(wrk.reportq)
+	}
+
+	var scanReport ScanReport
+	var ok bool
+	for {
+		scanReport, ok = <-wrk.reportq
+		if !ok {
+			break
+		}
+
+		wrk.reportsMutex.Lock()
+		var svcReport = wrk.Reports.Services[scanReport.Name]
+		svcReport.Last = scanReport
+		svcReport.History = append(svcReport.History, scanReport)
+		wrk.reportsMutex.Unlock()
+
+		updateq <- struct{}{}
+	}
+}
+
+func (wrk *worker) stop() {
+	close(wrk.reportq)
+
+	var svc *Service
+	for _, svc = range wrk.Services {
+		svc.Stop()
+	}
 }
