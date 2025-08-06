@@ -8,8 +8,10 @@ import (
 	"context"
 	"fmt"
 	"html/template"
+	"io/fs"
 	"log"
 	"net/http"
+	"os"
 	"sync"
 	"time"
 )
@@ -24,6 +26,8 @@ const responseTemplateJSON = `{"code":%d,"name":%q,"message":%q}`
 type Server struct {
 	httpd  *http.Server
 	worker *worker
+
+	fs fs.ReadFileFS
 
 	// updateq channel to receive notification when the new report coming
 	// from worker.
@@ -58,28 +62,13 @@ func NewServer(opts ServerOptions) (srv *Server, err error) {
 		return nil, fmt.Errorf(`%s: %w`, logp, err)
 	}
 
-	srv.pageIndexTmpl = template.New("index.html").Funcs(template.FuncMap{
-		`reverse`: func(rev []ScanReport) (ver []ScanReport) {
-			var size = len(rev)
-			ver = make([]ScanReport, size)
-			for x := 0; x < len(rev); x++ {
-				ver[size-x-1] = rev[x]
-			}
-			return ver
-		},
-	})
-	var tmplraw []byte
-	tmplraw, err = wwwFS.ReadFile(`_www/index.tmpl`)
+	err = srv.initFS()
 	if err != nil {
-		return nil, err
 	}
-	srv.pageIndexTmpl, err = srv.pageIndexTmpl.Parse(string(tmplraw))
+
+	err = srv.initTemplate()
 	if err != nil {
-		return nil, err
-	}
-	err = srv.pageIndexTmpl.Execute(&srv.pageIndexBody, &srv.worker.Reports)
-	if err != nil {
-		return nil, err
+		return nil, fmt.Errorf(`%s: %w`, logp, err)
 	}
 
 	var mux = http.NewServeMux()
@@ -92,6 +81,54 @@ func NewServer(opts ServerOptions) (srv *Server, err error) {
 		WriteTimeout: 5 * time.Second,
 	}
 	return srv, nil
+}
+
+func (srv *Server) initFS() (err error) {
+	if srv.Options.IsDevelopment {
+		var dirfs = os.DirFS(`_www`)
+		if err != nil {
+			return err
+		}
+		srv.fs = dirfs.(fs.ReadFileFS)
+	} else {
+		var subfs fs.FS
+		subfs, err = fs.Sub(wwwFS, `_www`)
+		if err != nil {
+			return err
+		}
+		srv.fs = subfs.(fs.ReadFileFS)
+	}
+	return nil
+}
+
+func (srv *Server) initTemplate() (err error) {
+	var logp = `initTemplate`
+
+	srv.pageIndexTmpl = template.New("index.html").Funcs(template.FuncMap{
+		`reverse`: func(rev []ScanReport) (ver []ScanReport) {
+			var size = len(rev)
+			ver = make([]ScanReport, size)
+			for x := 0; x < len(rev); x++ {
+				ver[size-x-1] = rev[x]
+			}
+			return ver
+		},
+	})
+
+	var tmplraw []byte
+	tmplraw, err = srv.fs.ReadFile(`index.tmpl`)
+	if err != nil {
+		return fmt.Errorf(`%s: %w`, logp, err)
+	}
+	srv.pageIndexTmpl, err = srv.pageIndexTmpl.Parse(string(tmplraw))
+	if err != nil {
+		return fmt.Errorf(`%s: %w`, logp, err)
+	}
+	err = srv.pageIndexTmpl.Execute(&srv.pageIndexBody, &srv.worker.Reports)
+	if err != nil {
+		return fmt.Errorf(`%s: %w`, logp, err)
+	}
+	return nil
 }
 
 // ListenAndServe start handling request on incoming connections.
@@ -172,8 +209,13 @@ func (srv *Server) update() {
 			srv.worker.Reports.Lock()
 
 			srv.pageIndexBody.Reset()
-			err = srv.pageIndexTmpl.Execute(&srv.pageIndexBody,
-				&srv.worker.Reports)
+			if srv.Options.IsDevelopment {
+				err = srv.initTemplate()
+			} else {
+				err = srv.pageIndexTmpl.Execute(
+					&srv.pageIndexBody,
+					&srv.worker.Reports)
+			}
 			if err != nil {
 				log.Printf(`update: pageIndexTmpl: %s`, err)
 			}

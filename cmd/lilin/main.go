@@ -5,6 +5,7 @@ package main
 
 import (
 	"context"
+	"flag"
 	"log"
 	"os"
 	"os/signal"
@@ -15,9 +16,12 @@ import (
 
 func main() {
 	var serverOpts = lilin.ServerOptions{
-		BaseDir:       `testdata`,
-		IsDevelopment: true,
+		BaseDir: `testdata`,
 	}
+
+	flag.BoolVar(&serverOpts.IsDevelopment, `dev`, false,
+		`Enable development mode`)
+	flag.Parse()
 
 	var server *lilin.Server
 	var err error
