@@ -113,6 +113,12 @@ func (srv *Server) initTemplate() (err error) {
 			}
 			return ver
 		},
+		`statusString`: func(success bool) string {
+			if success {
+				return "UP"
+			}
+			return "DOWN"
+		},
 	})
 
 	var tmplraw []byte
