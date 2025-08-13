@@ -11,5 +11,8 @@ import (
 // defTimeout define default timeout for service and client connection.
 const defTimeout = 5 * time.Second
 
+// defAddress default server address.
+const defAddress = `127.0.0.1:14507`
+
 //go:embed _www
 var wwwFS embed.FS

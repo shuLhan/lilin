@@ -4,14 +4,31 @@
 package lilin
 
 import (
+	"os"
 	"testing"
 	"time"
 
 	"git.sr.ht/~shulhan/pakakeh.go/lib/test"
 )
 
-func TestServiceReport_push(t *testing.T) {
-	var svcReport = NewServiceReport(`test`)
+func TestServiceReport_Store(t *testing.T) {
+	var serverOpts = ServerOptions{
+		BaseDir: `testdata`,
+	}
+	var err = serverOpts.init()
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	var svcReport *ServiceReport
+	svcReport, err = NewServiceReport(serverOpts, `testStore`)
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() {
+		_ = os.Remove(svcReport.logPath)
+	})
+
 	var x int64
 	for x = 1; x <= historyMax+1; x++ {
 		svcReport.Store(ScanReport{At: time.Unix(x, 0)})

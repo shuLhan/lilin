@@ -57,7 +57,7 @@ func NewServer(opts ServerOptions) (srv *Server, err error) {
 		return nil, fmt.Errorf(`%s: %w`, logp, err)
 	}
 
-	srv.worker, err = newWorker(srv.Options.configDir)
+	srv.worker, err = newWorker(srv.Options)
 	if err != nil {
 		return nil, fmt.Errorf(`%s: %w`, logp, err)
 	}
@@ -86,9 +86,6 @@ func NewServer(opts ServerOptions) (srv *Server, err error) {
 func (srv *Server) initFS() (err error) {
 	if srv.Options.IsDevelopment {
 		var dirfs = os.DirFS(`_www`)
-		if err != nil {
-			return err
-		}
 		srv.fs = dirfs.(fs.ReadFileFS)
 	} else {
 		var subfs fs.FS

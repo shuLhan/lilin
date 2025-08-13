@@ -18,3 +18,14 @@ type ScanReport struct {
 	// Success is true if service available.
 	Success bool
 }
+
+func (report *ScanReport) toCSV() (record []string) {
+	record = append(record, report.At.String())
+	if report.Success {
+		record = append(record, "true")
+	} else {
+		record = append(record, "false")
+	}
+	record = append(record, report.Error)
+	return record
+}
