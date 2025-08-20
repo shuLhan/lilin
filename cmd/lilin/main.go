@@ -15,17 +15,17 @@ import (
 )
 
 func main() {
-	var serverOpts = lilin.ServerOptions{
+	var serverCfg = lilin.ServerConfig{
 		BaseDir: `testdata`,
 	}
 
-	flag.BoolVar(&serverOpts.IsDevelopment, `dev`, false,
+	flag.BoolVar(&serverCfg.IsDevelopment, `dev`, false,
 		`Enable development mode`)
 	flag.Parse()
 
 	var server *lilin.Server
 	var err error
-	server, err = lilin.NewServer(serverOpts)
+	server, err = lilin.NewServer(serverCfg)
 	if err != nil {
 		log.Fatal(err)
 	}

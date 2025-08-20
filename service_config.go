@@ -21,9 +21,9 @@ const (
 )
 
 // defInterval define default interval in between scanning run.
-const defInterval = 1 * time.Minute
+const defInterval = 10 * time.Second
 
-type ServiceOptions struct {
+type ServiceConfig struct {
 	scanURL *url.URL
 
 	Name string
@@ -49,63 +49,63 @@ type ServiceOptions struct {
 	interval time.Duration
 }
 
-func (opts *ServiceOptions) init() (err error) {
-	opts.scanURL, err = url.Parse(opts.Address)
+func (cfg *ServiceConfig) init() (err error) {
+	cfg.scanURL, err = url.Parse(cfg.Address)
 	if err != nil {
-		return fmt.Errorf(`invalid address %s`, opts.Address)
+		return fmt.Errorf(`invalid address %s`, cfg.Address)
 	}
 
-	var scheme = strings.ToLower(opts.scanURL.Scheme)
+	var scheme = strings.ToLower(cfg.scanURL.Scheme)
 	switch scheme {
 	case `http`, `https`:
-		var httpMethod = strings.ToUpper(opts.HTTPMethod)
+		var httpMethod = strings.ToUpper(cfg.HTTPMethod)
 		switch httpMethod {
 		case ``:
-			opts.HTTPMethod = http.MethodGet
+			cfg.HTTPMethod = http.MethodGet
 		case http.MethodDelete, http.MethodGet, http.MethodHead,
 			http.MethodOptions, http.MethodPatch, http.MethodPost,
 			http.MethodPut:
-			opts.HTTPMethod = httpMethod
+			cfg.HTTPMethod = httpMethod
 		default:
-			return fmt.Errorf(`invalid HTTP method %s`, opts.HTTPMethod)
+			return fmt.Errorf(`invalid HTTP method %s`, cfg.HTTPMethod)
 		}
 
 	case serviceKindTCP:
-		_, err = net.ResolveTCPAddr(scheme, opts.scanURL.Host)
+		_, err = net.ResolveTCPAddr(scheme, cfg.scanURL.Host)
 		if err != nil {
-			return fmt.Errorf(`invalid TCP address %s`, opts.Address)
+			return fmt.Errorf(`invalid TCP address %s`, cfg.Address)
 		}
 
 	case serviceKindUDP:
-		_, err = net.ResolveUDPAddr(scheme, opts.scanURL.Host)
+		_, err = net.ResolveUDPAddr(scheme, cfg.scanURL.Host)
 		if err != nil {
-			return fmt.Errorf(`invalid UDP address %s`, opts.Address)
+			return fmt.Errorf(`invalid UDP address %s`, cfg.Address)
 		}
 
 	default:
 		return fmt.Errorf(`unknown scheme in address %s`, scheme)
 	}
 
-	if len(opts.Timeout) == 0 {
-		opts.timeout = defTimeout
+	if len(cfg.Timeout) == 0 {
+		cfg.timeout = defTimeout
 	} else {
-		opts.timeout, err = time.ParseDuration(opts.Timeout)
+		cfg.timeout, err = time.ParseDuration(cfg.Timeout)
 		if err != nil {
-			return fmt.Errorf(`invalid Timeout %s`, opts.Timeout)
+			return fmt.Errorf(`invalid Timeout %s`, cfg.Timeout)
 		}
 	}
 
-	if len(opts.Interval) == 0 {
-		opts.interval = defInterval
+	if len(cfg.Interval) == 0 {
+		cfg.interval = defInterval
 	} else {
-		opts.interval, err = time.ParseDuration(opts.Interval)
+		cfg.interval, err = time.ParseDuration(cfg.Interval)
 		if err != nil {
-			return fmt.Errorf(`invalid Interval %s`, opts.Interval)
+			return fmt.Errorf(`invalid Interval %s`, cfg.Interval)
 		}
-		if opts.interval < defInterval {
+		if cfg.interval < defInterval {
 			log.Printf(`%s: interval is less than %s, revert to default`,
-				opts.Name, defInterval)
-			opts.interval = defInterval
+				cfg.Name, defInterval)
+			cfg.interval = defInterval
 		}
 	}
 	return nil

@@ -9,8 +9,8 @@ import (
 	"time"
 )
 
-// ClientOptions options for client.
-type ClientOptions struct {
+// ClientConfig options for client.
+type ClientConfig struct {
 	serverURL *url.URL
 
 	// ServerURL define the full URL of Lilin server.
@@ -21,20 +21,20 @@ type ClientOptions struct {
 }
 
 // init validate and initialize the options.`
-func (opts *ClientOptions) init() (err error) {
+func (cfg *ClientConfig) init() (err error) {
 	var logp = `init`
 
-	if opts.ServerURL == `` {
+	if cfg.ServerURL == `` {
 		return fmt.Errorf(`%s: missing ServerURL`, logp)
 	}
 
-	opts.serverURL, err = url.Parse(opts.ServerURL)
+	cfg.serverURL, err = url.Parse(cfg.ServerURL)
 	if err != nil {
 		return fmt.Errorf(`%s: %s`, logp, err)
 	}
 
-	if opts.Timeout == 0 {
-		opts.Timeout = defTimeout
+	if cfg.Timeout == 0 {
+		cfg.Timeout = defTimeout
 	}
 	return nil
 }

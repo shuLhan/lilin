@@ -15,26 +15,26 @@ func TestNewWorker(t *testing.T) {
 	type testCase struct {
 		expServices map[string]*Service
 		expError    string
-		serverOpts  ServerOptions
+		serverCfg   ServerConfig
 	}
 
 	var listCase = []testCase{{
-		serverOpts: ServerOptions{
+		serverCfg: ServerConfig{
 			BaseDir: `testdata/worker/withoutServiceDir/`,
 		},
 		expError: `open testdata/worker/withoutServiceDir/etc/lilin/service.d: no such file or directory`,
 	}, {
-		serverOpts: ServerOptions{
+		serverCfg: ServerConfig{
 			BaseDir: `testdata/worker/readError/`,
 		},
 		expError: `open testdata/worker/readError/etc/lilin/service.d/broken.cfg: no such file or directory`,
 	}, {
-		serverOpts: ServerOptions{
+		serverCfg: ServerConfig{
 			BaseDir: `testdata/`,
 		},
 		expServices: map[string]*Service{
 			`example http`: &Service{
-				opts: ServiceOptions{
+				cfg: ServiceConfig{
 					scanURL: &url.URL{
 						Scheme: `http`,
 						Host:   `127.0.0.1:6121`,
@@ -49,7 +49,7 @@ func TestNewWorker(t *testing.T) {
 				},
 			},
 			`example tcp`: &Service{
-				opts: ServiceOptions{
+				cfg: ServiceConfig{
 					scanURL: &url.URL{
 						Scheme: `tcp`,
 						Host:   `127.0.0.1:6122`,
@@ -62,7 +62,7 @@ func TestNewWorker(t *testing.T) {
 				},
 			},
 			`example udp`: &Service{
-				opts: ServiceOptions{
+				cfg: ServiceConfig{
 					scanURL: &url.URL{
 						Scheme: `udp`,
 						Host:   `127.0.0.1:6123`,
@@ -78,12 +78,12 @@ func TestNewWorker(t *testing.T) {
 	}}
 
 	for _, tcase := range listCase {
-		err := tcase.serverOpts.init()
+		err := tcase.serverCfg.init()
 		if err != nil {
 			t.Fatal(err)
 		}
 
-		wrk, err := newWorker(tcase.serverOpts)
+		wrk, err := newWorker(tcase.serverCfg)
 		if err != nil {
 			test.Assert(t, ``, tcase.expError, err.Error())
 			continue

@@ -11,8 +11,8 @@ import (
 	"git.sr.ht/~shulhan/pakakeh.go/lib/ini"
 )
 
-// ServerOptions define the options for Lilin Server.
-type ServerOptions struct {
+// ServerConfig define the options for Lilin Server.
+type ServerConfig struct {
 	// BaseDir define the base directory for running the server, default
 	// to "/".
 	// Its affect where to read the configuration, storing states, and
@@ -37,43 +37,43 @@ type ServerOptions struct {
 }
 
 // init initialize the server by reading the configuration from
-// [ServerOptions.BaseDir]/etc/lilin/lilin.cfg.
-func (opts *ServerOptions) init() (err error) {
+// [ServerConfig.BaseDir]/etc/lilin/lilin.cfg.
+func (cfg *ServerConfig) init() (err error) {
 	var logp = `init`
 
-	if opts.BaseDir == `` {
-		opts.BaseDir = `/`
+	if cfg.BaseDir == `` {
+		cfg.BaseDir = `/`
 	}
 
-	opts.configDir = filepath.Join(opts.BaseDir, `etc`, `lilin`)
-	opts.configServiceDir = filepath.Join(opts.configDir, `service.d`)
-	opts.logServiceDir = filepath.Join(opts.BaseDir, `var`, `log`, `lilin`, `service.d`)
+	cfg.configDir = filepath.Join(cfg.BaseDir, `etc`, `lilin`)
+	cfg.configServiceDir = filepath.Join(cfg.configDir, `service.d`)
+	cfg.logServiceDir = filepath.Join(cfg.BaseDir, `var`, `log`, `lilin`, `service.d`)
 
-	err = os.MkdirAll(opts.logServiceDir, 0700)
+	err = os.MkdirAll(cfg.logServiceDir, 0700)
 	if err != nil {
 		return fmt.Errorf(`%s: %w`, logp, err)
 	}
 
 	// Load main configuration.
 
-	var cfg = filepath.Join(opts.configDir, `lilin.cfg`)
-	_, err = os.Stat(cfg)
+	var fileCfg = filepath.Join(cfg.configDir, `lilin.cfg`)
+	_, err = os.Stat(fileCfg)
 	if err != nil {
 		return nil
 	}
 
 	var rawconf []byte
-	rawconf, err = os.ReadFile(cfg)
+	rawconf, err = os.ReadFile(fileCfg)
 	if err != nil {
 		return fmt.Errorf(`%s: %w`, logp, err)
 	}
-	err = ini.Unmarshal(rawconf, opts)
+	err = ini.Unmarshal(rawconf, cfg)
 	if err != nil {
 		return fmt.Errorf(`%s: %w`, logp, err)
 	}
 
-	if opts.Address == `` {
-		opts.Address = defAddress
+	if cfg.Address == `` {
+		cfg.Address = defAddress
 	}
 
 	return nil

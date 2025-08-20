@@ -12,16 +12,16 @@ import (
 )
 
 func TestServiceReport_Store(t *testing.T) {
-	var serverOpts = ServerOptions{
+	var serverCfg = ServerConfig{
 		BaseDir: `testdata`,
 	}
-	var err = serverOpts.init()
+	var err = serverCfg.init()
 	if err != nil {
 		t.Fatal(err)
 	}
 
 	var svcReport *ServiceReport
-	svcReport, err = NewServiceReport(serverOpts, `testStore`)
+	svcReport, err = NewServiceReport(serverCfg, `testStore`)
 	if err != nil {
 		t.Fatal(err)
 	}
