@@ -8,6 +8,7 @@ all: lint test
 lint:
 	go vet ./...
 	go run ./internal/cmd/gocheck ./...
+	-reuse lint
 
 .PHONY: test
 test: CGO_ENABLED=1
