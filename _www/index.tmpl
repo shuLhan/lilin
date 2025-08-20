@@ -31,8 +31,8 @@
     .service .at {
       flex: 0 0 16em;
     }
-    .service .name {
-      flex: 1 0 10em;
+    .service .sid {
+      flex: 0 0 10em;
     }
     .service .status {
       flex: 0 0 5em;
@@ -48,7 +48,7 @@
     <div class="service-status">
       <div class="service header">
         <span class="at">At</span>
-        <span class="name">Service</span>
+        <span class="sid">Service</span>
         <span class="status">Status</span>
         <span class="error">Error</span>
       </div>
@@ -56,7 +56,7 @@
       {{ $status := statusString .Last.Success }}
       <div class="service {{ $status }}">
         <span class="at"> {{.Last.At}}</span>
-        <span class="name"> {{.ID}} </span>
+        <span class="sid"> {{.ID}} </span>
         <span class="status">{{ $status }}</span>
         <span class="error">{{ .Last.Error }}</span>
       </div>
@@ -67,7 +67,7 @@
     <div class="down-history">
       <div class="service header">
         <span class="at">At</span>
-        <span class="name">Service</span>
+        <span class="sid">Service</span>
         <span class="status">Status</span>
         <span class="error">Error</span>
       </div>
@@ -75,7 +75,7 @@
       {{ range $list }}
       <div class="service">
         <span class="at">{{ .At }}</span>
-        <span class="name">{{ .ID }}</span>
+        <span class="sid">{{ .ID }}</span>
         <span class="status"><span class="fail"> DOWN </span></span>
         <span class="error">{{ .Error }}</span>
       </div>
