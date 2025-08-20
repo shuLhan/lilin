@@ -19,11 +19,11 @@ func TestServiceStart_HTTP(t *testing.T) {
 
 	var listCase = []testCase{{
 		cfg: lilin.ServiceConfig{
-			Name:    `http_service`,
+			ID:      `http_service`,
 			Address: `http://` + dummyHTTPAddress + `/health`,
 		},
 		expReport: lilin.ScanReport{
-			Name:    `http_service`,
+			ID:      `http_service`,
 			At:      internal.Now(),
 			Success: true,
 		},

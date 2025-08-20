@@ -56,7 +56,7 @@
       {{ $status := statusString .Last.Success }}
       <div class="service {{ $status }}">
         <span class="at"> {{.Last.At}}</span>
-        <span class="name"> {{.Name}} </span>
+        <span class="name"> {{.ID}} </span>
         <span class="status">{{ $status }}</span>
         <span class="error">{{ .Last.Error }}</span>
       </div>
@@ -75,7 +75,7 @@
       {{ range $list }}
       <div class="service">
         <span class="at">{{ .At }}</span>
-        <span class="name">{{ .Name }}</span>
+        <span class="name">{{ .ID }}</span>
         <span class="status"><span class="fail"> DOWN </span></span>
         <span class="error">{{ .Error }}</span>
       </div>

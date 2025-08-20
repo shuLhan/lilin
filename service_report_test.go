@@ -21,7 +21,7 @@ func TestServiceReport_Store(t *testing.T) {
 	}
 
 	var svcReport *ServiceReport
-	svcReport, err = NewServiceReport(serverCfg, `testStore`)
+	svcReport, err = NewServiceReport(`testStore`, serverCfg)
 	if err != nil {
 		t.Fatal(err)
 	}

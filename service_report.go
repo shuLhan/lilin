@@ -23,19 +23,19 @@ type ServiceReport struct {
 	writer  *csv.Writer
 	logPath string
 
-	Name    string
+	ID      string
 	Last    ScanReport
 	History []ScanReport
 }
 
-func NewServiceReport(cfg ServerConfig, name string) (
+func NewServiceReport(id string, cfg ServerConfig) (
 	svcReport *ServiceReport, err error,
 ) {
 	var logp = `NewServiceReport`
 
 	svcReport = &ServiceReport{
-		logPath: filepath.Join(cfg.logServiceDir, name+`.log`),
-		Name:    name,
+		logPath: filepath.Join(cfg.logServiceDir, id+`.log`),
+		ID:      id,
 		History: make([]ScanReport, 0, historyMax),
 	}
 

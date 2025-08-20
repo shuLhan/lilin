@@ -33,13 +33,14 @@ func TestNewWorker(t *testing.T) {
 			BaseDir: `testdata/`,
 		},
 		expServices: map[string]*Service{
-			`example http`: &Service{
+			`http`: &Service{
 				cfg: ServiceConfig{
 					scanURL: &url.URL{
 						Scheme: `http`,
 						Host:   `127.0.0.1:6121`,
 						Path:   `/health`,
 					},
+					ID:         `http`,
 					Name:       `example http`,
 					HTTPMethod: `GET`,
 					Address:    `http://127.0.0.1:6121/health`,
@@ -48,12 +49,13 @@ func TestNewWorker(t *testing.T) {
 					interval:   defInterval,
 				},
 			},
-			`example tcp`: &Service{
+			`tcp`: &Service{
 				cfg: ServiceConfig{
 					scanURL: &url.URL{
 						Scheme: `tcp`,
 						Host:   `127.0.0.1:6122`,
 					},
+					ID:       `tcp`,
 					Name:     `example tcp`,
 					Address:  `tcp://127.0.0.1:6122`,
 					Timeout:  `5s`,
@@ -61,12 +63,13 @@ func TestNewWorker(t *testing.T) {
 					interval: defInterval,
 				},
 			},
-			`example udp`: &Service{
+			`udp`: &Service{
 				cfg: ServiceConfig{
 					scanURL: &url.URL{
 						Scheme: `udp`,
 						Host:   `127.0.0.1:6123`,
 					},
+					ID:       `udp`,
 					Name:     `example udp`,
 					Address:  `udp://127.0.0.1:6123`,
 					Timeout:  `5s`,

@@ -35,8 +35,8 @@ func newWorker(cfg ServerConfig) (wrk *worker, err error) {
 	wrk.Reports = Reports{
 		Services: make(map[string]*ServiceReport, len(wrk.Services)),
 	}
-	for name := range wrk.Services {
-		wrk.Reports.Services[name], err = NewServiceReport(cfg, name)
+	for id := range wrk.Services {
+		wrk.Reports.Services[id], err = NewServiceReport(id, cfg)
 		if err != nil {
 			return nil, err
 		}
@@ -56,22 +56,22 @@ func (wrk *worker) loadServiceDir(cfg ServerConfig) (err error) {
 		return err
 	}
 
-	var svcConfigs serviceConfigs
 	var de os.DirEntry
+	var extCfg = `.cfg`
 	for _, de = range listde {
 		if de.IsDir() {
 			continue
 		}
-		var name = de.Name()
-		if name[0] == '.' {
+		var fileName = de.Name()
+		if fileName[0] == '.' {
 			// Exclude hidden file.
 			continue
 		}
-		if !strings.HasSuffix(name, `.cfg`) {
+		if !strings.HasSuffix(fileName, extCfg) {
 			continue
 		}
 
-		var serviceCfg = filepath.Join(cfg.configServiceDir, name)
+		var serviceCfg = filepath.Join(cfg.configServiceDir, fileName)
 		var rawcfg []byte
 
 		rawcfg, err = os.ReadFile(serviceCfg)
@@ -79,19 +79,19 @@ func (wrk *worker) loadServiceDir(cfg ServerConfig) (err error) {
 			return err
 		}
 
-		err = ini.Unmarshal(rawcfg, &svcConfigs)
+		var svcConfig ServiceConfig
+		err = ini.Unmarshal(rawcfg, &svcConfig)
 		if err != nil {
 			return err
 		}
-	}
-	var svc *Service
-	for name, svcConfig := range svcConfigs.Config {
-		svcConfig.Name = name
+		svcConfig.ID = strings.TrimSuffix(fileName, extCfg)
+
+		var svc *Service
 		svc, err = NewService(svcConfig)
 		if err != nil {
 			return err
 		}
-		wrk.Services[name] = svc
+		wrk.Services[svcConfig.ID] = svc
 	}
 	return nil
 }
