@@ -17,3 +17,7 @@ test: COVER_HTML=cover.html
 test:
 	go test -failfast -timeout=1m -race  -coverprofile=$(COVER_OUT) ./...
 	go tool cover -html=$(COVER_OUT) -o $(COVER_HTML)
+
+.PHONY: dev.test
+dev.test:
+	go run ./cmd/lilin -dev
