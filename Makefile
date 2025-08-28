@@ -20,4 +20,7 @@ test:
 
 .PHONY: dev.test
 dev.test:
-	go run ./cmd/lilin -dev
+	truncate --size=0 testdata/var/log/lilin/service.d/http.log
+	truncate --size=0 testdata/var/log/lilin/service.d/tcp.log
+	truncate --size=0 testdata/var/log/lilin/service.d/udp.log
+	go run ./cmd/lilin -dev -basedir=testdata/

@@ -15,12 +15,12 @@ import (
 )
 
 func main() {
-	var serverCfg = lilin.ServerConfig{
-		BaseDir: `testdata`,
-	}
+	var serverCfg = lilin.ServerConfig{}
 
 	flag.BoolVar(&serverCfg.IsDevelopment, `dev`, false,
 		`Enable development mode`)
+	flag.StringVar(&serverCfg.BaseDir, `basedir`, ``,
+		`Set the base directory`)
 	flag.Parse()
 
 	var server *lilin.Server
