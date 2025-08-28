@@ -62,7 +62,6 @@ func (svcReport *ServiceReport) Close() (err error) {
 
 func (svcReport *ServiceReport) Store(scanReport ScanReport) {
 	var record = scanReport.toCSV()
-	log.Printf(`Store: %v`, record)
 	var err = svcReport.writer.Write(record)
 	if err != nil {
 		log.Printf(`Store: %s`, err)

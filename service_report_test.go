@@ -4,6 +4,7 @@
 package lilin
 
 import (
+	"bytes"
 	"os"
 	"testing"
 	"time"
@@ -33,6 +34,11 @@ func TestServiceReport_Store(t *testing.T) {
 	for x = 1; x <= historyMax+1; x++ {
 		svcReport.Store(ScanReport{At: time.Unix(x, 0)})
 	}
+	err = svcReport.Close()
+	if err != nil {
+		t.Fatal(err)
+	}
+
 	test.Assert(t, `len(History)`, historyKeepSize, len(svcReport.History))
 	test.Assert(t, `cap(History)`, historyMax, cap(svcReport.History))
 
@@ -44,4 +50,12 @@ func TestServiceReport_Store(t *testing.T) {
 	var lastIdx = len(svcReport.History) - 1
 	gotAtUnix = svcReport.History[lastIdx].At.Unix()
 	test.Assert(t, `History[last].At`, expAtUnix, gotAtUnix)
+
+	var logcontent []byte
+	logcontent, err = os.ReadFile(svcReport.logPath)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var lines = bytes.Split(logcontent, []byte("\n"))
+	test.Assert(t, `log lines length`, historyMax+2, len(lines))
 }
