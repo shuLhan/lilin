@@ -31,6 +31,8 @@ type ServerConfig struct {
 	// The address to listen for HTTP server and APIs.
 	Address string `ini:"server::address"`
 
+	Notifs []*NotifConfig `ini:"notif"`
+
 	// IsDevelopment run the server in development mode with direct access
 	// to file system in _www instead of using [embed.FS].
 	IsDevelopment bool
@@ -74,6 +76,13 @@ func (cfg *ServerConfig) init() (err error) {
 
 	if cfg.Address == `` {
 		cfg.Address = defAddress
+	}
+
+	for _, notifConfig := range cfg.Notifs {
+		err = notifConfig.init()
+		if err != nil {
+			return fmt.Errorf(`%s: %w`, logp, err)
+		}
 	}
 
 	return nil

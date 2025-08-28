@@ -94,3 +94,32 @@ func TestNewWorker(t *testing.T) {
 		test.Assert(t, `worker.Services`, tcase.expServices, wrk.Services)
 	}
 }
+
+func TestWorker_pushNotifMattermost(t *testing.T) {
+	var serverCfg = &ServerConfig{
+		BaseDir: `testdata/worker/pushNotifMattermost`,
+	}
+
+	var err = serverCfg.init()
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	var notifCfgMattermost = serverCfg.Notifs[0]
+
+	var wrk *worker
+	wrk, err = newWorker(*serverCfg)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	var scanReport = &ScanReport{
+		ID:    `dummy_http`,
+		Error: `503 internal server error`,
+	}
+	wrk.pushNotifMattermost(notifCfgMattermost, scanReport)
+
+	var gotRequestBody = <-dhs.reqbodyq
+	var expRequestBody = `{"channel":"test_webhook","text":"Service dummy_http is down: 503 internal server error"}`
+	test.Assert(t, `request body`, expRequestBody, string(gotRequestBody))
+}
