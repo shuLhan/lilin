@@ -1,0 +1,12 @@
+## SPDX-License-Identifier: GPL-3.0-only
+## SPDX-FileCopyrightText: 2025 M. Shulhan <ms@kilabit.info>
+
+version = 1
+
+[[annotations]]
+path = [
+	"_www/doc/index.html",
+	"testdata/var/log/lilin/service.d/*.log",
+]
+SPDX-FileCopyrightText = "2025 M. Shulhan <ms@kilabit.info>"
+SPDX-License-Identifier = "GPL-3.0-only"

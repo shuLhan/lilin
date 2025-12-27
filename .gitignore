@@ -1,6 +1,8 @@
-## SPDX-FileCopyrightText: 2025 M. Shulhan <ms@kilabit.info>
 ## SPDX-License-Identifier: GPL-3.0-only
+## SPDX-FileCopyrightText: 2025 M. Shulhan <ms@kilabit.info>
 
+/_www/doc/index.html
 /cover.html
 /cover.out
+/lilin
 /testdata/var/log/lilin/service.d/*.log
