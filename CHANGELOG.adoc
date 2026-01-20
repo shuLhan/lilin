@@ -1,12 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // SPDX-FileCopyrightText: 2025 M. Shulhan <ms@kilabit.info>
 
-= lilin releases changelog
+= lilin release changelog
 :sectanchors:
 :toc:
-
-Change log of each release of the lilin software.
-The latest release log is put on the top.
 
 Legend,
 
@@ -14,6 +11,20 @@ Legend,
 * 🌱: New feature
 * 🌼: Enhancement
 * 💧: Chores
+
+
+[#lilin_v0_2_0]
+== lilin v0.2.0 (2026-xx-xx)
+
+**🪵 all: rename notif field "webhook_url" to "remote_url"
+
+These changes is to minimize duplicate field on "notif" section, so
+different kind of notif can use the same "remote_url" value.
+
+**🌱 all: support sending notification to SMTP server (email)**
+
+In the main configuration, lilin.cfg, user now can add "notif" section with
+kind "smtp" to send notification using user's email.
 
 [#lilin_v0_1_0]
 == lilin v0.1.0 (2025-12-27)

@@ -112,7 +112,7 @@ timeout = 60s
 ```
 
 Sample of service configuration that monitor TCP service at
-127.0.0.1:5432 every 90 seconds with timeout 30 seconds,
+127.0.0.1:5432 every 90 seconds with 30 seconds timeout,
 
 ```
 [service]
@@ -127,10 +127,13 @@ timeout = 30s
 Lilin support sending notification to,
 
 - Mattermost using incoming webhook.
+- SMTP server (email).
 
 See the next section on how to use the notification.
 
 ### Mattermost incoming webhook
+
+<!--{{{-->
 
 In the main configuration, add the section "notif" with the following
 format,
@@ -138,7 +141,7 @@ format,
 ```
 [notif]
 kind = mattermost
-webhook_url = # The incoming webhook URL.
+remote_url = # The incoming webhook URL.
 channel = # The channel where the notification will be placed.
 down_template = # Message template when service is down.
 up_template = # Message template when service is up.
@@ -169,6 +172,37 @@ will be rendered as
 ```
 2025-09-26 06:38:11 +0000 UTC: Service http-server is down: 503 Service Unavailable
 ```
+
+<!--}}}-->
+
+### SMTP server
+
+<!--{{{-->
+
+```
+[notif]
+kind = smtp
+remote_url = <scheme "://" (domain | ip_address [":" port])>
+user =
+password =
+recipient =
+```
+
+The `remote_url` define the SMTP server address.
+The scheme in `remote_url` can be set either to,
+
+- smtps: implicit TLS, connect to port 465 by default
+- smtp+starttls: explicit STARTTLS, connect to port 587 by default.
+
+The `user` field define the sender email address.
+
+The `password` field define the password for authentication, on behalf of
+the `user`.
+
+The `recipient` is the email address that will receives the notification.
+This field can be defined multiple times.
+
+<!--}}}-->
 
 ## Links
 

@@ -8,6 +8,7 @@ go 1.24.0
 require git.sr.ht/~shulhan/pakakeh.go v0.60.2
 
 require (
+	golang.org/x/crypto v0.46.0 // indirect
 	golang.org/x/exp v0.0.0-20251219203646-944ab1f22d93 // indirect
 	golang.org/x/mod v0.31.0 // indirect
 	golang.org/x/net v0.48.0 // indirect
