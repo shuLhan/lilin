@@ -43,7 +43,7 @@ type NotifConfig struct {
 	Recipient []string `ini:"notif::recipient"`
 }
 
-func (notifConfig *NotifConfig) init() (err error) {
+func (notifConfig *NotifConfig) init(cfg *ServerConfig) (err error) {
 	var logp = `notifConfig.init`
 
 	switch notifConfig.Kind {
@@ -66,7 +66,9 @@ func (notifConfig *NotifConfig) init() (err error) {
 	default:
 		return fmt.Errorf(`%s: unknown notif kind %q`, logp, notifConfig.Kind)
 	}
-	if notifConfig.DownTemplate != "" {
+	if notifConfig.DownTemplate == `` {
+		notifConfig.downTmpl = cfg.downTmpl
+	} else {
 		notifConfig.downTmpl = template.New(`down`)
 		notifConfig.downTmpl, err = notifConfig.downTmpl.Parse(notifConfig.DownTemplate)
 		if err != nil {
@@ -74,7 +76,9 @@ func (notifConfig *NotifConfig) init() (err error) {
 				logp, notifConfig.Kind, err)
 		}
 	}
-	if notifConfig.UpTemplate != "" {
+	if notifConfig.UpTemplate == `` {
+		notifConfig.upTmpl = cfg.upTmpl
+	} else {
 		notifConfig.upTmpl = template.New(`up`)
 		notifConfig.upTmpl, err = notifConfig.upTmpl.Parse(notifConfig.UpTemplate)
 		if err != nil {

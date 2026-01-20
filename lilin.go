@@ -17,5 +17,8 @@ const defTimeout = 5 * time.Second
 // defAddress default server address.
 const defAddress = `127.0.0.1:14507`
 
+const defaultDownTemplate = `Service {{.ID}} is down: {{.Error}}`
+const defaultUpTemplate = `Service {{.ID}} is alive!`
+
 //go:embed _www
 var wwwFS embed.FS

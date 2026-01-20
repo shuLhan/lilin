@@ -41,8 +41,9 @@ func TestNotifConfig_init(t *testing.T) {
 			},
 		},
 	}}
+	cfg := &ServerConfig{}
 	for _, tc := range listCase {
-		err := tc.config.init()
+		err := tc.config.init(cfg)
 		if err != nil {
 			test.Assert(t, ``, tc.expError, err.Error())
 			continue

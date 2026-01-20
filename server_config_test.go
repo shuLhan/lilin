@@ -37,6 +37,8 @@ func TestServerConfig_init(t *testing.T) {
 			configServiceDir: `testdata/server_config/ok/etc/lilin/service.d`,
 			logServiceDir:    `testdata/server_config/ok/var/log/lilin/service.d`,
 			Address:          `127.0.0.1:12121`,
+			DownTemplate:     defaultDownTemplate,
+			UpTemplate:       defaultUpTemplate,
 			Notifs: []*NotifConfig{{
 				Kind:         `mattermost`,
 				RemoteURL:    `http://127.0.0.1:12000`,
@@ -75,6 +77,15 @@ func TestServerConfig_init(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
+
+		if cfg.upTmpl == nil {
+			t.Fatal(`ServerConfig: got nil on upTmpl, want not-nil`)
+		}
+		if cfg.downTmpl == nil {
+			t.Fatal(`ServerConfig: got nil on downTmpl, want not-nil`)
+		}
+		cfg.upTmpl = nil
+		cfg.downTmpl = nil
 
 		for x, notifCfg := range cfg.Notifs {
 			if notifCfg.upTmpl == nil {
