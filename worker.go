@@ -55,6 +55,7 @@ func newWorker(cfg ServerConfig) (wrk *worker, err error) {
 	}
 
 	wrk.Reports = Reports{
+		Title:    cfg.Title,
 		Services: make(map[string]*ServiceReport, len(wrk.Services)),
 	}
 	for id := range wrk.Services {

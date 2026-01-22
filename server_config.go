@@ -35,6 +35,8 @@ type ServerConfig struct {
 	DownTemplate string `ini:"default::down_template"`
 	UpTemplate   string `ini:"default::up_template"`
 
+	Title string `ini:"server::title"`
+
 	// The address to listen for HTTP server and APIs.
 	Address string `ini:"server::address"`
 
