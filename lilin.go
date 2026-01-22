@@ -9,7 +9,7 @@ import (
 )
 
 // Version latest released version.
-const Version = `0.2.0`
+var Version = `0.2.0`
 
 // defTimeout define default timeout for service and client connection.
 const defTimeout = 5 * time.Second
