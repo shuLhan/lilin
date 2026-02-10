@@ -14,6 +14,8 @@ Features,
   - Mattermost incoming webhook
   - SMTP server (email)
 
+See <https://status.kilabit.info> for live example.
+
 ## Building
 
 To build lilin program, you need

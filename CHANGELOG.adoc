@@ -14,7 +14,7 @@ Legend,
 
 
 [#lilin_v0_2_0]
-== lilin v0.2.0 (2026-xx-xx)
+== lilin v0.2.0 (2026-02-10)
 
 **🪵 all: rename notif field "webhook_url" to "remote_url"
 
@@ -25,6 +25,7 @@ different kind of notif can use the same "remote_url" value.
 
 In the main configuration, lilin.cfg, user now can add "notif" section with
 kind "smtp" to send notification using user's email.
+
 
 [#lilin_v0_1_0]
 == lilin v0.1.0 (2025-12-27)
